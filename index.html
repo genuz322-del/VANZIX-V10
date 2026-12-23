@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0e">
+<title>VANZIX V10 — Liquid Glass Jelly</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<!-- Loading Screen -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="loading-content">
+    <div class="loading-logo">VANZIX</div>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <div class="loading-text">Initializing Liquid Glass Jelly...</div>
+  </div>
+</div>
+
+<!-- Background Effects -->
+<div class="bg-effects">
+  <div class="bg-gradient"></div>
+  <div class="bg-particles" id="particles"></div>
+  <div class="bg-glow"></div>
+</div>
+
+<!-- Main App -->
+<div id="app" class="app hidden">
+  <!-- Title Bar -->
+  <header class="title-bar glass">
+    <div class="title-left">
+      <span class="logo">VANZIX V10</span>
+      <span class="version">v10.0.0</span>
+    </div>
+    <div class="title-right">
+      <button class="icon-btn" id="minimizeBtn" title="Minimize">_</button>
+      <button class="icon-btn close-btn" id="closeBtn" title="Close">✕</button>
+    </div>
+  </header>
+
+  <!-- Tab Bar -->
+  <nav class="tab-bar glass">
+    <div class="tab-scroll" id="tabScroll">
+      <button class="tab active" data-tab="home">HOME</button>
+      <button class="tab" data-tab="autowalk">AUTOWALK</button>
+      <button class="tab" data-tab="playback">PLAYBACK</button>
+      <button class="tab" data-tab="record">RECORD</button>
+      <button class="tab" data-tab="routes">ROUTES</button>
+      <button class="tab" data-tab="checkpoints">CHECKPOINTS</button>
+      <button class="tab" data-tab="advanced">ADVANCED</button>
+      <button class="tab" data-tab="mirror">MIRROR</button>
+      <button class="tab" data-tab="device">DEVICE</button>
+      <button class="tab" data-tab="skybox">SKYBOX</button>
+      <button class="tab" data-tab="character">CHARACTER</button>
+      <button class="tab" data-tab="settings">SETTINGS</button>
+    </div>
+    <div class="tab-indicator" id="tabIndicator"></div>
+  </nav>
+
+  <!-- Content Area -->
+  <main class="content-area" id="contentArea">
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <h2 class="section-title">📊 DASHBOARD</h2>
+      <div class="card glass">
+        <div class="stat-row"><span class="stat-label">Map</span><span class="stat-value" id="stat-map">Unknown</span></div>
+        <div class="stat-row"><span class="stat-label">PlaceId</span><span class="stat-value" id="stat-placeid">—</span></div>
+        <div class="stat-row"><span class="stat-label">AutoWalk</span><span class="stat-value" id="stat-autowalk">Idle</span></div>
+        <div class="stat-row"><span class="stat-label">Navigation</span><span class="stat-value" id="stat-nav">Idle</span></div>
+        <div class="stat-row"><span class="stat-label">Destination</span><span class="stat-value" id="stat-dest">None</span></div>
+        <div class="stat-row"><span class="stat-label">Checkpoint</span><span class="stat-value" id="stat-cp">None</span></div>
+        <div class="stat-row"><span class="stat-label">Route</span><span class="stat-value" id="stat-route">None</span></div>
+        <div class="stat-row"><span class="stat-label">Playback</span><span class="stat-value" id="stat-pb">Idle</span></div>
+        <div class="stat-row"><span class="stat-label">Recording</span><span class="stat-value" id="stat-rec">Idle</span></div>
+        <div class="stat-row"><span class="stat-label">Character</span><span class="stat-value" id="stat-char">Normal</span></div>
+        <div class="stat-row"><span class="stat-label">Errors</span><span class="stat-value" id="stat-err">0</span></div>
+      </div>
+      <h2 class="section-title">⚡ QUICK ACTIONS</h2>
+      <div class="btn-row">
+        <button class="btn btn-success jelly" id="btnStartAW">Start AutoWalk</button>
+        <button class="btn btn-danger jelly" id="btnEStop">Emergency Stop</button>
+      </div>
+    </section>
+
+    <!-- AUTOWALK -->
+    <section class="page" id="page-autowalk">
+      <h2 class="section-title">🚶 AUTOWALK SYSTEM</h2>
+      <div class="card glass">
+        <div class="stat-row"><span class="stat-label">Status</span><span class="stat-value" id="aw-status">Idle</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success jelly" id="aw-start">▶ Start</button>
+        <button class="btn btn-warning jelly" id="aw-pause">⏸ Pause</button>
+        <button class="btn btn-danger jelly" id="aw-stop">⏹ Stop</button>
+      </div>
+      <h2 class="section-title">🎯 DESTINATION CONFIG</h2>
+      <button class="btn btn-accent jelly" id="aw-setdest">Set Current Position as Destination</button>
+      <button class="btn btn-accent jelly" id="aw-setsummit">Set Summit Detection: Manual Position</button>
+      <h2 class="section-title">⚙️ NAVIGATION SETTINGS</h2>
+      <div class="toggle-row"><label>Adaptive Speed</label><button class="toggle" data-key="aw-adaptive"></button></div>
+      <div class="toggle-row"><label>Anti-Fall</label><button class="toggle" data-key="aw-antifall"></button></div>
+      <div class="toggle-row"><label>Jump Assist</label><button class="toggle" data-key="aw-jump"></button></div>
+      <div class="toggle-row"><label>Landing Assist</label><button class="toggle" data-key="aw-landing"></button></div>
+      <div class="toggle-row"><label>Auto Tool Equip</label><button class="toggle" data-key="aw-toolequip"></button></div>
+      <div class="toggle-row"><label>Recovery Enabled</label><button class="toggle" data-key="aw-recovery"></button></div>
+      <div class="slider-row"><label>Base Speed</label><input type="range" min="4" max="32" value="16" class="slider" data-key="aw-basespeed"></div>
+      <div class="slider-row"><label>Max Speed</label><input type="range" min="8" max="50" value="32" class="slider" data-key="aw-maxspeed"></div>
+      <div class="slider-row"><label>Stuck Threshold</label><input type="range" min="1" max="5" value="3" class="slider" data-key="aw-stuck"></div>
+      <h2 class="section-title">🗺️ MAP CONFIGURATION</h2>
+      <button class="btn btn-accent jelly" id="aw-register">Register Current Map Profile</button>
+      <button class="btn btn-accent jelly" id="aw-compat">Check Compatibility</button>
+    </section>
+
+    <!-- PLAYBACK -->
+    <section class="page" id="page-playback">
+      <h2 class="section-title">▶️ PLAYBACK SYSTEM</h2>
+      <div class="card glass">
+        <div class="stat-row"><span class="stat-label">Progress</span><span class="stat-value" id="pb-progress">0%</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success jelly" id="pb-play">▶ Play</button>
+        <button class="btn btn-warning jelly" id="pb-pause">⏸ Pause</button>
+        <button class="btn btn-success jelly" id="pb-resume">▶ Resume</button>
+        <button class="btn btn-danger jelly" id="pb-stop">⏹ Stop</button>
+      </div>
+      <h2 class="section-title">⚙️ PLAYBACK SETTINGS</h2>
+      <div class="toggle-row"><label>Camera Follow</label><button class="toggle" data-key="pb-camfollow"></button></div>
+      <div class="toggle-row"><label>Auto Camera</label><button class="toggle" data-key="pb-autocam"></button></div>
+      <div class="toggle-row"><label>Smooth Movement</label><button class="toggle" data-key="pb-smooth"></button></div>
+      <div class="toggle-row"><label>Rotation Replay</label><button class="toggle" data-key="pb-rotation"></button></div>
+      <div class="toggle-row"><label>Jump Replay</label><button class="toggle" data-key="pb-jump"></button></div>
+      <div class="slider-row"><label>Playback Speed</label><input type="range" min="0.25" max="4" step="0.25" value="1" class="slider" data-key="pb-speed"></div>
+      <div class="toggle-row"><label>Loop Playback</label><button class="toggle" data-key="pb-loop"></button></div>
+    </section>
+
+    <!-- RECORD -->
+    <section class="page" id="page-record">
+      <h2 class="section-title">⏺ RECORDING SYSTEM</h2>
+      <div class="card glass timer-card">
+        <div class="timer-display" id="rec-timer">00:00</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success jelly" id="rec-start">⏺ Start</button>
+        <button class="btn btn-warning jelly" id="rec-pause">⏸ Pause</button>
+        <button class="btn btn-success jelly" id="rec-resume">▶ Resume</button>
+        <button class="btn btn-danger jelly" id="rec-stop">⏹ Stop</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-accent jelly" id="rec-save">💾 Save</button>
+        <button class="btn btn-warning jelly" id="rec-undo">↩ Undo</button>
+      </div>
+      <h2 class="section-title">⚙️ RECORDING SETTINGS</h2>
+      <div class="toggle-row"><label>Record Camera</label><button class="toggle" data-key="rec-cam"></button></div>
+      <div class="toggle-row"><label>Record Rotation</label><button class="toggle" data-key="rec-rot"></button></div>
+      <div class="toggle-row"><label>Record Jump</label><button class="toggle" data-key="rec-jump"></button></div>
+      <div class="toggle-row"><label>Record Movement</label><button class="toggle" data-key="rec-move"></button></div>
+      <div class="slider-row"><label>Sample Rate</label><input type="range" min="0.05" max="0.5" step="0.05" value="0.1" class="slider" data-key="rec-sample"></div>
+      <div class="card glass">
+        <div class="stat-row"><span class="stat-label">Waypoints</span><span class="stat-value" id="rec-wp">0</span></div>
+      </div>
+    </section>
+
+    <!-- ROUTES -->
+    <section class="page" id="page-routes">
+      <h2 class="section-title">📋 ROUTE MANAGER</h2>
+      <input type="text" class="input glass" id="route-search" placeholder="Search routes...">
+      <div class="list-container glass" id="route-list"></div>
+      <h2 class="section-title">⚡ ROUTE ACTIONS</h2>
+      <div class="btn-row">
+        <button class="btn btn-accent jelly" id="route-merge">Merge All</button>
+        <button class="btn btn-accent jelly" id="route-queue">Play Queue</button>
+      </div>
+      <button class="btn btn-accent jelly" id="route-loop">Loop Playback Toggle</button>
+      <button class="btn btn-accent jelly" id="route-export">Export Current Route</button>
+    </section>
+
+    <!-- CHECKPOINTS -->
+    <section class="page" id="page-checkpoints">
+      <h2 class="section-title">📍 CHECKPOINT MANAGER</h2>
+      <div class="card glass">
+        <div class="stat-row"><span class="stat-label">Progress</span><span class="stat-value" id="cp-progress">0%</span></div>
+      </div>
+      <input type="text" class="input glass" id="cp-name" placeholder="Checkpoint name...">
+      <button class="btn btn-success jelly" id="cp-create">Create Checkpoint Here</button>
+      <div class="list-container glass" id="cp-list"></div>
+      <button class="btn btn-danger jelly" id="cp-reset">Reset All Checkpoints</button>
+    </section>
+
+    <!-- ADVANCED -->
+    <section class="page" id="page-advanced">
+      <h2 class="section-title">🔧 ADVANCED FEATURES</h2>
+      <h3 class="sub-title">⌨️ KEYBINDS</h3>
+      <div class="toggle-row"><label>Keybinds Enabled</label><button class="toggle" data-key="adv-keybinds"></button></div>
+      <p class="hint">P: Play | X: Stop | R: Record | Z: Undo | Esc: Emergency Stop</p>
+      <h3 class="sub-title">✈️ FLY SYSTEM</h3>
+      <div class="toggle-row"><label>Fly ON/OFF</label><button class="toggle" data-key="adv-fly"></button></div>
+      <div class="slider-row"><label>Fly Speed</label><input type="range" min="10" max="200" value="50" class="slider" data-key="adv-flyspeed"></div>
+      <p class="hint">WASD: Move | Space: Up | Shift: Down</p>
+      <h3 class="sub-title">🫧 FLOATING CONTROLS</h3>
+      <div class="slider-row"><label>Floating Transparency</label><input type="range" min="0" max="1" step="0.05" value="0.5" class="slider" data-key="adv-floattrans"></div>
+      <h3 class="sub-title">⚠️ OBSTACLE WARNING</h3>
+      <div class="card glass"><div class="stat-row"><span class="stat-label">Obstacles nearby</span><span class="stat-value" id="adv-obs">0</span></div></div>
+      <h3 class="sub-title">🔍 NAVIGATION DIAGNOSTICS</h3>
+      <div class="card glass"><div class="stat-row"><span class="stat-label">Nav Status</span><span class="stat-value" id="adv-nav">Idle | WP: 0/0</span></div></div>
+      <h3 class="sub-title">🔄 RECOVERY STATUS</h3>
+      <div class="card glass"><div class="stat-row"><span class="stat-label">AutoWalk Retries</span><span class="stat-value" id="adv-retries">0/5</span></div></div>
+      <button class="btn btn-danger jelly" id="adv-estop">🚨 EMERGENCY STOP ALL</button>
+    </section>
+
+    <!-- MIRROR -->
+    <section class="page" id="page-mirror">
+      <h2 class="section-title">🪞 MIRROR SYSTEM</h2>
+      <div class="list-container glass" id="mirror-players"></div>
+      <button class="btn btn-accent jelly" id="mirror-refresh">Refresh Players</button>
+      <div class="toggle-row"><label>Follow ON/OFF</label><button class="toggle" data-key="mirror-follow"></button></div>
+      <div class="slider-row"><label>Follow Delay</label><input type="range" min="0" max="1" step="0.05" value="0.2" class="slider" data-key="mirror-delay"></div>
+      <div class="slider-row"><label>Follow Distance</label><input type="range" min="2" max="20" value="5" class="slider" data-key="mirror-dist"></div>
+    </section>
+
+    <!-- DEVICE -->
+    <section class="page" id="page-device">
+      <h2 class="section-title">📱 DEVICE PROFILES</h2>
+      <div class="btn-row">
+        <button class="btn btn-accent jelly" data-device="Mobile">Mobile</button>
+        <button class="btn btn-accent jelly" data-device="PC">PC</button>
+        <button class="btn btn-accent jelly" data-device="Tablet">Tablet</button>
+        <button class="btn btn-accent jelly" data-device="Console">Console</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success jelly" id="dev-apply">Apply</button>
+        <button class="btn btn-warning jelly" id="dev-retry">Retry</button>
+        <button class="btn btn-accent jelly" id="dev-restore">Restore Defaults</button>
+        <button class="btn btn-danger jelly" id="dev-reset">Reset Settings</button>
+      </div>
+      <div class="card glass"><div class="stat-row"><span class="stat-label">Current Profile</span><span class="stat-value" id="dev-profile">Mobile</span></div></div>
+    </section>
+
+    <!-- SKYBOX -->
+    <section class="page" id="page-skybox">
+      <h2 class="section-title">🌤️ SKYBOX PRESETS</h2>
+      <div class="btn-grid">
+        <button class="btn btn-accent jelly" data-sky="Anime Sky">Anime Sky</button>
+        <button class="btn btn-accent jelly" data-sky="Lightning Sky">Lightning Sky</button>
+        <button class="btn btn-accent jelly" data-sky="Purple Nebula">Purple Nebula</button>
+        <button class="btn btn-accent jelly" data-sky="Realistic Sky">Realistic Sky</button>
+        <button class="btn btn-accent jelly" data-sky="Obby Sky">Obby Sky</button>
+        <button class="btn btn-accent jelly" data-sky="Pink Sky">Pink Sky</button>
+        <button class="btn btn-accent jelly" data-sky="Red Sky">Red Sky</button>
+      </div>
+      <p class="hint">Note: Skybox changes require Roblox Studio integration. These are configuration presets.</p>
+    </section>
+
+    <!-- CHARACTER -->
+    <section class="page" id="page-character">
+      <h2 class="section-title">👤 CHARACTER SETTINGS</h2>
+      <input type="text" class="input glass" id="char-name" placeholder="Custom display name (local only)...">
+      <button class="btn btn-accent jelly" id="char-flip">Flip Camera</button>
+      <button class="btn btn-accent jelly" id="char-hide">Hide Nametags</button>
+      <button class="btn btn-success jelly" id="char-apply">Apply Display Name (local only)</button>
+      <button class="btn btn-danger jelly" id="char-reset">Reset</button>
+      <p class="hint">Display name changes are local only and do not affect server identity.</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <h2 class="section-title">⚙️ SETTINGS</h2>
+      <h3 class="sub-title">🎨 THEME</h3>
+      <div class="slider-row"><label>Glass Transparency</label><input type="range" min="0.05" max="0.5" step="0.05" value="0.15" class="slider" data-key="set-transparency"></div>
+      <div class="slider-row"><label>Blur Intensity</label><input type="range" min="0" max="20" value="10" class="slider" data-key="set-blur"></div>
+      <div class="slider-row"><label>UI Scale</label><input type="range" min="0.8" max="1.4" step="0.05" value="1" class="slider" data-key="set-scale"></div>
+      <h3 class="sub-title">🎬 ANIMATIONS</h3>
+      <div class="toggle-row"><label>Enable Animations</label><button class="toggle" data-key="set-animations"></button></div>
+      <div class="toggle-row"><label>Reduced Motion</label><button class="toggle" data-key="set-reducedmotion"></button></div>
+      <h3 class="sub-title">💾 DATA</h3>
+      <button class="btn btn-accent jelly" id="set-save">Save Settings</button>
+      <button class="btn btn-danger jelly" id="set-reset">Reset All Settings</button>
+      <h3 class="sub-title">ℹ️ ABOUT</h3>
+      <div class="card glass">
+        <div class="stat-row"><span class="stat-label">Name</span><span class="stat-value">VANZIX V10</span></div>
+        <div class="stat-row"><span class="stat-label">Version</span><span class="stat-value">10.0.0 Web Edition</span></div>
+        <div class="stat-row"><span class="stat-label">Theme</span><span class="stat-value">Black Silver Liquid Glass Jelly</span></div>
+        <div class="stat-row"><span class="stat-label">Platform</span><span class="stat-value">GitHub Pages Ready</span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mini Toggle (hidden by default) -->
+  <button class="mini-toggle glass hidden" id="miniToggle">VX</button>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal glass">
+    <h3 class="modal-title" id="modalTitle">Confirm</h3>
+    <p class="modal-text" id="modalText">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn btn-accent jelly" id="modalCancel">Cancel</button>
+      <button class="btn btn-danger jelly" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
