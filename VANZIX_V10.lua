@@ -1451,6 +1451,7 @@ function UIManager:CreateContentArea()
     area.ClipsDescendants = true
     area.Parent = self.MainFrame
     self.ContentArea = area
+    self.Pages = {}
     -- Create page frames for each tab
     local tabs = { "HOME", "AUTOWALK", "PLAYBACK", "RECORD", "ROUTES", "CHECKPOINTS", "ADVANCED", "MIRROR", "DEVICE", "SKYBOX", "CHARACTER", "SETTINGS" }
     for _, tabName in ipairs(tabs) do
@@ -1473,6 +1474,7 @@ function UIManager:CreateContentArea()
         padding.PaddingBottom = UDim.new(0, 10)
         padding.Parent = page
         self[tabName .. "Page"] = page
+        self.Pages[tabName] = page
     end
     return area
 end
@@ -1639,24 +1641,33 @@ function UIManager:BuildAllTabs()
     self:CreateTitleBar()
     self:CreateTabBar()
     self:CreateContentArea()
-    self:PopulateHomeTab()
-    self:PopulateAutoWalkTab()
-    self:PopulatePlaybackTab()
-    self:PopulateRecordTab()
-    self:PopulateRoutesTab()
-    self:PopulateCheckpointsTab()
-    self:PopulateAdvancedTab()
-    self:PopulateMirrorTab()
-    self:PopulateDeviceTab()
-    self:PopulateSkyboxTab()
-    self:PopulateCharacterTab()
-    self:PopulateSettingsTab()
+    local populateFns = {
+        { "HOME", function() self:PopulateHomeTab() end },
+        { "AUTOWALK", function() self:PopulateAutoWalkTab() end },
+        { "PLAYBACK", function() self:PopulatePlaybackTab() end },
+        { "RECORD", function() self:PopulateRecordTab() end },
+        { "ROUTES", function() self:PopulateRoutesTab() end },
+        { "CHECKPOINTS", function() self:PopulateCheckpointsTab() end },
+        { "ADVANCED", function() self:PopulateAdvancedTab() end },
+        { "MIRROR", function() self:PopulateMirrorTab() end },
+        { "DEVICE", function() self:PopulateDeviceTab() end },
+        { "SKYBOX", function() self:PopulateSkyboxTab() end },
+        { "CHARACTER", function() self:PopulateCharacterTab() end },
+        { "SETTINGS", function() self:PopulateSettingsTab() end },
+    }
+    for _, entry in ipairs(populateFns) do
+        local ok, err = pcall(entry[2])
+        if not ok then
+            GlobalErrorHandler:Log("Failed to populate " .. entry[1] .. ": " .. tostring(err), "ERROR")
+        end
+    end
     self:SwitchTab("HOME")
 end
 
 -- HOME TAB
 function UIManager:PopulateHomeTab()
-    local page = self.HOMEPAGE
+    local page = (self.Pages and self.Pages["HOME"]) or self.HOMEPAGE
+    if not page then GlobalErrorHandler:Log("HOME page not found", "ERROR"); return end
     self:CreateSection(page, "📊 DASHBOARD")
     local mapLabel = self:CreateLabel(page, "Map: " .. (State.MapProfile and State.MapProfile.Name or "Unknown"), CONFIG.THEME.TextSecondary)
     local placeLabel = self:CreateLabel(page, "PlaceId: " .. game.PlaceId, CONFIG.THEME.TextSecondary)
@@ -1711,7 +1722,8 @@ end
 
 -- AUTOWALK TAB
 function UIManager:PopulateAutoWalkTab()
-    local page = self.AUTOWALKPAGE
+    local page = (self.Pages and self.Pages["AUTOWALK"]) or self.AUTOWALKPAGE
+    if not page then GlobalErrorHandler:Log("AUTOWALK page not found", "ERROR"); return end
     self:CreateSection(page, "🚶 AUTOWALK SYSTEM")
     local statusLabel = self:CreateLabel(page, "Status: " .. State.AutoWalkStatus, CONFIG.THEME.TextSecondary)
     spawn(function()
@@ -1800,7 +1812,8 @@ end
 
 -- PLAYBACK TAB
 function UIManager:PopulatePlaybackTab()
-    local page = self.PLAYBACKPAGE
+    local page = (self.Pages and self.Pages["PLAYBACK"]) or self.PLAYBACKPAGE
+    if not page then GlobalErrorHandler:Log("PLAYBACK page not found", "ERROR"); return end
     self:CreateSection(page, "▶️ PLAYBACK SYSTEM")
     local progressLabel = self:CreateLabel(page, "Progress: 0%", CONFIG.THEME.TextSecondary)
     spawn(function()
@@ -1835,7 +1848,8 @@ end
 
 -- RECORD TAB
 function UIManager:PopulateRecordTab()
-    local page = self.RECORDPAGE
+    local page = (self.Pages and self.Pages["RECORD"]) or self.RECORDPAGE
+    if not page then GlobalErrorHandler:Log("RECORD page not found", "ERROR"); return end
     self:CreateSection(page, "⏺ RECORDING SYSTEM")
     local timerFrame = Instance.new("Frame")
     timerFrame.Size = UDim2.new(1, 0, 0, 50)
@@ -1902,7 +1916,8 @@ end
 
 -- ROUTES TAB
 function UIManager:PopulateRoutesTab()
-    local page = self.ROUTESPAGE
+    local page = (self.Pages and self.Pages["ROUTES"]) or self.ROUTESPAGE
+    if not page then GlobalErrorHandler:Log("ROUTES page not found", "ERROR"); return end
     self:CreateSection(page, "📋 ROUTE MANAGER")
     local searchBox = self:CreateTextBox(page, "Search routes...")
     local routeList = Instance.new("Frame")
@@ -2035,7 +2050,8 @@ end
 
 -- CHECKPOINTS TAB
 function UIManager:PopulateCheckpointsTab()
-    local page = self.CHECKPOINTSPAGE
+    local page = (self.Pages and self.Pages["CHECKPOINTS"]) or self.CHECKPOINTSPAGE
+    if not page then GlobalErrorHandler:Log("CHECKPOINTS page not found", "ERROR"); return end
     self:CreateSection(page, "📍 CHECKPOINT MANAGER")
     local progressLabel = self:CreateLabel(page, "Progress: 0%", CONFIG.THEME.TextSecondary)
     spawn(function()
@@ -2144,7 +2160,8 @@ end
 
 -- ADVANCED TAB
 function UIManager:PopulateAdvancedTab()
-    local page = self.ADVANCEDPAGE
+    local page = (self.Pages and self.Pages["ADVANCED"]) or self.ADVANCEDPAGE
+    if not page then GlobalErrorHandler:Log("ADVANCED page not found", "ERROR"); return end
     self:CreateSection(page, "🔧 ADVANCED FEATURES")
     self:CreateSection(page, "⌨️ KEYBINDS")
     self:CreateToggle(page, "Keybinds Enabled", function() return true end, function(v) GlobalSettingsManager:Set("KeybindsEnabled", v) end)
@@ -2203,7 +2220,8 @@ end
 
 -- MIRROR TAB
 function UIManager:PopulateMirrorTab()
-    local page = self.MIRRORPAGE
+    local page = (self.Pages and self.Pages["MIRROR"]) or self.MIRRORPAGE
+    if not page then GlobalErrorHandler:Log("MIRROR page not found", "ERROR"); return end
     self:CreateSection(page, "🪞 MIRROR SYSTEM")
     local playerList = Instance.new("Frame")
     playerList.Size = UDim2.new(1, 0, 0, 120)
@@ -2262,7 +2280,8 @@ end
 
 -- DEVICE TAB
 function UIManager:PopulateDeviceTab()
-    local page = self.DEVICEPAGE
+    local page = (self.Pages and self.Pages["DEVICE"]) or self.DEVICEPAGE
+    if not page then GlobalErrorHandler:Log("DEVICE page not found", "ERROR"); return end
     self:CreateSection(page, "📱 DEVICE PROFILES")
     self:CreateButton(page, "Mobile", CONFIG.THEME.Accent, function() GlobalDeviceManager:Apply("Mobile") end)
     self:CreateButton(page, "PC", CONFIG.THEME.Accent, function() GlobalDeviceManager:Apply("PC") end)
@@ -2276,7 +2295,8 @@ end
 
 -- SKYBOX TAB
 function UIManager:PopulateSkyboxTab()
-    local page = self.SKYBOXPAGE
+    local page = (self.Pages and self.Pages["SKYBOX"]) or self.SKYBOXPAGE
+    if not page then GlobalErrorHandler:Log("SKYBOX page not found", "ERROR"); return end
     self:CreateSection(page, "🌤️ SKYBOX PRESETS")
     for name, _ in pairs(SkyboxPresets) do
         self:CreateButton(page, name, CONFIG.THEME.Accent, function()
@@ -2287,7 +2307,8 @@ end
 
 -- CHARACTER TAB
 function UIManager:PopulateCharacterTab()
-    local page = self.CHARACTERPAGE
+    local page = (self.Pages and self.Pages["CHARACTER"]) or self.CHARACTERPAGE
+    if not page then GlobalErrorHandler:Log("CHARACTER page not found", "ERROR"); return end
     self:CreateSection(page, "👤 CHARACTER SETTINGS")
     local nameBox = self:CreateTextBox(page, "Custom display name...")
     self:CreateButton(page, "Flip Camera", CONFIG.THEME.Accent, function()
@@ -2308,7 +2329,8 @@ end
 
 -- SETTINGS TAB
 function UIManager:PopulateSettingsTab()
-    local page = self.SETTINGSPAGE
+    local page = (self.Pages and self.Pages["SETTINGS"]) or self.SETTINGSPAGE
+    if not page then GlobalErrorHandler:Log("SETTINGS page not found", "ERROR"); return end
     self:CreateSection(page, "⚙️ SETTINGS")
     self:CreateToggle(page, "UI Unlocked", function() return State.UIUnlocked end, function(v) State.UIUnlocked = v end)
     self:CreateLabel(page, "VANZIX V10 — Black Silver Jelly", CONFIG.THEME.TextSecondary, 11)
